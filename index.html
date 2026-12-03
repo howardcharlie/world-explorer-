@@ -1,0 +1,545 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>World Explorer 🌍</title>
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    margin: 0;
+
+    font-family: Arial, sans-serif;
+
+    background: #101827;
+
+    color: white;
+
+}
+
+header {
+
+    text-align: center;
+
+    padding: 35px 15px;
+
+    background: linear-gradient(135deg, #087e8b, #164e8c);
+
+}
+
+header h1 {
+
+    font-size: 35px;
+
+    margin: 0;
+
+}
+
+header p {
+
+    color: #dbeafe;
+
+}
+
+.container {
+
+    max-width: 750px;
+
+    margin: auto;
+
+    padding: 20px;
+
+}
+
+.search {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin: 20px 0;
+
+}
+
+input {
+
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 14px;
+
+    border-radius: 10px;
+
+    border: none;
+
+    font-size: 16px;
+
+}
+
+button {
+
+    background: #06b6d4;
+
+    color: #061522;
+
+    border: none;
+
+    border-radius: 10px;
+
+    padding: 14px 18px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+button:hover {
+
+    background: #22d3ee;
+
+}
+
+.card {
+
+    background: #1e293b;
+
+    border-radius: 15px;
+
+    padding: 22px;
+
+    margin-top: 20px;
+
+    box-shadow: 0 5px 20px #0004;
+
+}
+
+.flag {
+
+    font-size: 75px;
+
+    text-align: center;
+
+}
+
+.country-name {
+
+    text-align: center;
+
+    font-size: 27px;
+
+    margin: 10px;
+
+}
+
+.info {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+
+    margin-top: 20px;
+
+}
+
+.info div {
+
+    background: #334155;
+
+    padding: 13px;
+
+    border-radius: 9px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.info strong {
+
+    display: block;
+
+    color: #67e8f9;
+
+    margin-bottom: 5px;
+
+}
+
+#map {
+
+    width: 100%;
+
+    height: 300px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    margin-top: 15px;
+
+}
+
+#message {
+
+    text-align: center;
+
+    color: #fca5a5;
+
+    margin: 15px;
+
+}
+
+.hidden {
+
+    display: none;
+
+}
+
+@media(max-width: 450px) {
+
+    .info {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    header h1 {
+
+        font-size: 28px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>🌍 World Explorer</h1>
+
+    <p>Discover countries around the world!</p>
+
+</header>
+
+<div class="container">
+
+    <h2>Explore a country</h2>
+
+    <div class="search">
+
+        <input
+
+            type="text"
+
+            id="countryInput"
+
+            placeholder="Enter a country..."
+
+        >
+
+        <button onclick="searchCountry()">Explore</button>
+
+    </div>
+
+    <p id="message"></p>
+
+    <div id="result" class="card hidden">
+
+        <div id="flag" class="flag"></div>
+
+        <h2 id="countryName" class="country-name"></h2>
+
+        <div class="info">
+
+            <div>
+
+                <strong>Capital</strong>
+
+                <span id="capital"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Continent</strong>
+
+                <span id="continent"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Population</strong>
+
+                <span id="population"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Area</strong>
+
+                <span id="area"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Languages</strong>
+
+                <span id="languages"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Currency</strong>
+
+                <span id="currency"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Calling Code</strong>
+
+                <span id="calling"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Driving Side</strong>
+
+                <span id="driving"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Time Zones</strong>
+
+                <span id="timezone"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Internet Domain</strong>
+
+                <span id="domain"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Region</strong>
+
+                <span id="region"></span>
+
+            </div>
+
+        </div>
+
+        <h3>📍 Country Map</h3>
+
+        <iframe id="map" loading="lazy"></iframe>
+
+    </div>
+
+</div>
+
+<script>
+
+async function searchCountry() {
+
+    const input = document
+
+        .getElementById("countryInput")
+
+        .value.trim();
+
+    const message = document.getElementById("message");
+
+    const result = document.getElementById("result");
+
+    if (!input) {
+
+        message.textContent = "Please enter a country name!";
+
+        result.classList.add("hidden");
+
+        return;
+
+    }
+
+    message.textContent = "🌍 Exploring country...";
+
+    result.classList.add("hidden");
+
+    try {
+
+        const response = await fetch(
+
+            "https://restcountries.com/v3.1/name/" +
+
+            encodeURIComponent(input)
+
+        );
+
+        if (!response.ok) {
+
+            throw new Error("Country not found");
+
+        }
+
+        const countries = await response.json();
+
+        const country = countries.find(c =>
+
+            c.name.common.toLowerCase() === input.toLowerCase()
+
+        ) || countries[0];
+
+        const name = country.name.common;
+
+        document.getElementById("flag").textContent =
+
+            country.flag || "🌍";
+
+        document.getElementById("countryName").textContent =
+
+            country.name.official || name;
+
+        document.getElementById("capital").textContent =
+
+            country.capital?.join(", ") || "No capital listed";
+
+        document.getElementById("continent").textContent =
+
+            country.continents?.join(", ") || "Unknown";
+
+        document.getElementById("population").textContent =
+
+            country.population?.toLocaleString() || "Unknown";
+
+        document.getElementById("area").textContent =
+
+            country.area?.toLocaleString() + " km²";
+
+        document.getElementById("languages").textContent =
+
+            Object.values(country.languages || {}).join(", ") || "Unknown";
+
+        document.getElementById("currency").textContent =
+
+            Object.values(country.currencies || {})
+
+            .map(c => c.name + " (" + (c.symbol || "") + ")")
+
+            .join(", ") || "Unknown";
+
+        document.getElementById("calling").textContent =
+
+            country.idd?.root
+
+            ? country.idd.root + (country.idd.suffixes?.[0] || "")
+
+            : "Unknown";
+
+        document.getElementById("driving").textContent =
+
+            country.car?.side || "Unknown";
+
+        document.getElementById("timezone").textContent =
+
+            country.timezones?.join(", ") || "Unknown";
+
+        document.getElementById("domain").textContent =
+
+            country.tld?.join(", ") || "Unknown";
+
+        document.getElementById("region").textContent =
+
+            country.subregion || country.region || "Unknown";
+
+        if (country.latlng && country.latlng.length === 2) {
+
+            const lat = country.latlng[0];
+
+            const lon = country.latlng[1];
+
+            document.getElementById("map").src =
+
+                "https://www.openstreetmap.org/export/embed.html?bbox=" +
+
+                (lon - 10) + "%2C" +
+
+                (lat - 7) + "%2C" +
+
+                (lon + 10) + "%2C" +
+
+                (lat + 7) +
+
+                "&layer=mapnik&marker=" + lat + "%2C" + lon;
+
+        } else {
+
+            document.getElementById("map").src = "";
+
+        }
+
+        result.classList.remove("hidden");
+
+        message.textContent = "";
+
+    } catch (error) {
+
+        result.classList.add("hidden");
+
+        message.textContent =
+
+            "Country not found! Check your spelling or internet connection.";
+
+    }
+
+}
+
+document.getElementById("countryInput")
+
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            searchCountry();
+
+        }
+
+    });
+
+</script>
+
+</body>
+
+</html>
