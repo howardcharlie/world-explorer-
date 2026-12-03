@@ -372,7 +372,107 @@ button:hover {
 
 <script>
 
+
+
 async function searchCountry() {
+
+    const input = document.getElementById("countryInput").value.trim();
+
+    const message = document.getElementById("message");
+
+    const result = document.getElementById("result");
+
+    if (!input) {
+
+        message.textContent = "Please enter a country!";
+
+        return;
+
+    }
+
+    message.textContent = "🌍 Searching...";
+
+    result.classList.add("hidden");
+
+    try {
+
+        const url = "https://restcountries.com/v3.1/name/" +
+
+            encodeURIComponent(input);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+
+            throw new Error("Country not found");
+
+        }
+
+        const countries = await response.json();
+
+        const country = countries[0];
+
+        document.getElementById("flag").textContent = country.flag || "🌍";
+
+        document.getElementById("countryName").textContent = country.name.common;
+
+        document.getElementById("capital").textContent = country.capital?.join(", ") || "Unknown";
+
+        document.getElementById("continent").textContent = country.continents?.join(", ") || "Unknown";
+
+        document.getElementById("population").textContent = country.population?.toLocaleString() || "Unknown";
+
+        document.getElementById("area").textContent = (country.area?.toLocaleString() || "Unknown") + " km²";
+
+        document.getElementById("languages").textContent = Object.values(country.languages || {}).join(", ") || "Unknown";
+
+        document.getElementById("currency").textContent =
+
+            Object.values(country.currencies || {})
+
+            .map(c => c.name)
+
+            .join(", ") || "Unknown";
+
+        document.getElementById("calling").textContent =
+
+            country.idd?.root || "Unknown";
+
+        document.getElementById("driving").textContent =
+
+            country.car?.side || "Unknown";
+
+        document.getElementById("timezone").textContent =
+
+            country.timezones?.join(", ") || "Unknown";
+
+        document.getElementById("domain").textContent =
+
+            country.tld?.join(", ") || "Unknown";
+
+        document.getElementById("region").textContent =
+
+            country.subregion || country.region || "Unknown";
+
+        const lat = country.latlng[0];
+
+        const lon = country.latlng[1];
+
+        document.getElementById("map").src =
+
+            `https://www.openstreetmap.org/export/embed.html?bbox=${lon-5}%2C${lat-5}%2C${lon+5}%2C${lat+5}&layer=mapnik&marker=${lat}%2C${lon}`;
+
+        result.classList.remove("hidden");
+
+        message.textContent = "";
+
+    } catch (error) {
+
+        message.textContent = "Search failed. Please try again.";
+
+    }
+
+}
 
     const input = document
 
